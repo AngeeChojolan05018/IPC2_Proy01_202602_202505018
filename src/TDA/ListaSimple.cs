@@ -54,5 +54,36 @@ namespace IPC2_Proy01_202602_202505018.TDA
 
             return actual.Dato;
         }
+
+        public bool Eliminar(T dato)
+        {
+            if (primero == null)
+            {
+                return false;
+            }
+
+            if (primero.Dato.Equals(dato))
+            {
+                primero = primero.Siguiente;
+                cantidad--;
+                return true;
+            }
+
+            Nodo<T> actual = primero;
+
+            while (actual.Siguiente != null)
+            {
+                if (actual.Siguiente.Dato.Equals(dato))
+                {
+                    actual.Siguiente = actual.Siguiente.Siguiente;
+                    cantidad--;
+                    return true;
+                }
+
+                actual = actual.Siguiente;
+            }
+
+            return false;
+        }
     }
 }

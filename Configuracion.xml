@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<configuracion>
+
+    <listaCiudades>
+
+        <ciudad>
+
+            <nombre filas="5" columnas="5">Ciudad_Prueba</nombre>
+
+            <fila numero="1">E    </fila>
+            <fila numero="2">     </fila>
+            <fila numero="3">     </fila>
+            <fila numero="4">     </fila>
+            <fila numero="5">    R</fila>
+
+            <unidadMilitar fila="3" columna="3">20</unidadMilitar>
+
+        </ciudad>
+
+    </listaCiudades>
+
+
+    <robots>
+
+        <robot>
+            <nombre tipo="ChapinRescue">Rescue1</nombre>
+        </robot>
+
+        <robot>
+            <nombre tipo="ChapinFighter" capacidad="100">Fighter1</nombre>
+        </robot>
+
+    </robots>
+
+</configuracion>

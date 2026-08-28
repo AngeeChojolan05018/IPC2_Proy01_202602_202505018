@@ -1,67 +1,113 @@
-public class NodoCelda
+namespace ChapinWarriorsGUI
 {
-    private char contenido;
-    private int fila;
-    private int columna;
-    private int capacidadMilitar;
-
-    public NodoCelda? Arriba { get; set; }
-    public NodoCelda? Abajo { get; set; }
-    public NodoCelda? Izquierda { get; set; }
-    public NodoCelda? Derecha { get; set; }
-
-    public NodoCelda(int fila, int columna, char contenido)
+    public class NodoCelda
     {
-        this.fila = fila;
-        this.columna = columna;
-        this.contenido = contenido;
-        this.capacidadMilitar = 0;
-    }
+        private char contenido;
+        private int fila;
+        private int columna;
+        private int capacidadMilitar;
 
-    public int Fila
-    {
-        get { return fila; }
-    }
+        public NodoCelda? Arriba { get; set; }
+        public NodoCelda? Abajo { get; set; }
+        public NodoCelda? Izquierda { get; set; }
+        public NodoCelda? Derecha { get; set; }
 
-    public int Columna
-    {
-        get { return columna; }
-    }
+        public NodoCelda(
+            int fila,
+            int columna,
+            char contenido)
+        {
+            this.fila = fila;
+            this.columna = columna;
+            this.contenido = contenido;
+            this.capacidadMilitar = 0;
 
-    public char Contenido
-    {
-        get { return contenido; }
-        set { contenido = value; }
-    }
+            Arriba = null;
+            Abajo = null;
+            Izquierda = null;
+            Derecha = null;
+        }
 
-    public int CapacidadMilitar
-    {
-        get { return capacidadMilitar; }
-        set { capacidadMilitar = value; }
-    }
+        public int Fila
+        {
+            get
+            {
+                return fila;
+            }
+        }
 
-    public bool EsIntransitable
-    {
-        get { return contenido == '*'; }
-    }
+        public int Columna
+        {
+            get
+            {
+                return columna;
+            }
+        }
 
-    public bool EsRecurso
-    {
-        get { return contenido == 'R'; }
-    }
+        public char Contenido
+        {
+            get
+            {
+                return contenido;
+            }
 
-    public bool EsCivil
-    {
-        get { return contenido == 'C'; }
-    }
+            set
+            {
+                contenido = value;
+            }
+        }
 
-    public bool EsEntrada
-    {
-        get { return contenido == 'E'; }
-    }
+        public int CapacidadMilitar
+        {
+            get
+            {
+                return capacidadMilitar;
+            }
 
-    public bool TieneMilitar
-    {
-        get { return capacidadMilitar > 0; }
+            set
+            {
+                capacidadMilitar = value;
+            }
+        }
+
+        public bool EsIntransitable
+        {
+            get
+            {
+                return contenido == '*';
+            }
+        }
+
+        public bool EsRecurso
+        {
+            get
+            {
+                return contenido == 'R';
+            }
+        }
+
+        public bool EsCivil
+        {
+            get
+            {
+                return contenido == 'C';
+            }
+        }
+
+        public bool EsEntrada
+        {
+            get
+            {
+                return contenido == 'E';
+            }
+        }
+
+        public bool TieneMilitar
+        {
+            get
+            {
+                return capacidadMilitar > 0;
+            }
+        }
     }
 }

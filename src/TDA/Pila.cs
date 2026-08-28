@@ -7,17 +7,24 @@ namespace IPC2_Proy01_202602_202505018.TDA
 
         public int Cantidad
         {
-            get { return cantidad; }
+            get
+            {
+                return cantidad;
+            }
         }
 
         public bool EstaVacia
         {
-            get { return tope == null; }
+            get
+            {
+                return tope == null;
+            }
         }
 
         public void Apilar(T dato)
         {
-            Nodo<T> nuevo = new Nodo<T>(dato);
+            Nodo<T> nuevo =
+                new Nodo<T>(dato);
 
             nuevo.Siguiente = tope;
             tope = nuevo;
@@ -32,12 +39,38 @@ namespace IPC2_Proy01_202602_202505018.TDA
                 return default;
             }
 
-            T dato = tope.Dato;
+            T dato =
+                tope.Dato;
 
-            tope = tope.Siguiente;
+            tope =
+                tope.Siguiente;
+
             cantidad--;
 
             return dato;
+        }
+
+        // COMPROBAR SI EL DATO ESTÁ EN LA PILA
+
+        public bool Contiene(T dato)
+        {
+            Nodo<T>? actual =
+                tope;
+
+            while (actual != null)
+            {
+                if (object.Equals(
+                        actual.Dato,
+                        dato))
+                {
+                    return true;
+                }
+
+                actual =
+                    actual.Siguiente;
+            }
+
+            return false;
         }
     }
 }

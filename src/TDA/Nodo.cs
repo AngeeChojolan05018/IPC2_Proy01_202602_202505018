@@ -14,8 +14,15 @@ namespace IPC2_Proy01_202602_202505018.TDA
 
         public T Dato
         {
-            get { return dato; }
-            set { dato = value; }
+            get
+            {
+                return dato;
+            }
+
+            set
+            {
+                dato = value;
+            }
         }
     }
 }

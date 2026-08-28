@@ -1,136 +1,255 @@
 using IPC2_Proy01_202602_202505018.TDA;
-public class BuscadorRuta
+
+namespace ChapinWarriorsGUI
 {
-    private MatrizCiudad ciudad;
-    private Pila<NodoCelda> camino = new Pila<NodoCelda>();
-    private ListaSimple<NodoCelda> visitado = new ListaSimple<NodoCelda>();
-
-    public BuscadorRuta(MatrizCiudad ciudad)
+    public class BuscadorRuta
     {
-        this.ciudad = ciudad;
-    }
+        private MatrizCiudad ciudad;
 
-    public ListaSimple<NodoCelda> Buscar(
-        NodoCelda entrada,
-        NodoCelda objetivo,
-        Robot robot)
-    {
-        if (Explorar(entrada, objetivo, robot))
+        private Pila<NodoCelda> camino;
+
+        public BuscadorRuta(
+            MatrizCiudad ciudad)
         {
-            return Reconstruir();
+            this.ciudad =
+                ciudad;
+
+            camino =
+                new Pila<NodoCelda>();
         }
 
-        return null;
-    }
+        // BUSCAR RUTA
 
-    private bool Explorar(
-        NodoCelda actual,
-        NodoCelda objetivo,
-        Robot robot)
-    {
-        if (actual == null)
+        public ListaSimple<NodoCelda>? Buscar(
+            NodoCelda entrada,
+            NodoCelda objetivo,
+            Robot robot,
+            string tipoMision)
         {
-            return false;
+            camino =
+                new Pila<NodoCelda>();
+
+            bool encontrado =
+                Explorar(
+                    entrada,
+                    objetivo,
+                    robot,
+                    tipoMision
+                );
+
+            if (encontrado)
+            {
+                return ConvertirCamino();
+            }
+
+            return null;
         }
 
-        if (EstaVisitado(actual))
+        // EXPLORAR RUTA
+
+        private bool Explorar(
+            NodoCelda? actual,
+            NodoCelda objetivo,
+            Robot robot,
+            string tipoMision)
         {
-            return false;
-        }
+            if (actual == null)
+            {
+                return false;
+            }
 
-        // El recurso es el objetivo.
-        // Se permite llegar a él aunque sea un recurso.
-        bool esObjetivo =
-            actual.Fila == objetivo.Fila &&
-            actual.Columna == objetivo.Columna;
 
-        if (!esObjetivo && !robot.PuedeTransitar(actual))
-        {
-            return false;
-        }
+            // EVITAR CICLOS
 
-        // Marca la celda como visitada.
-        visitado.Insertar(actual);
 
-        //copia del robot para este camino.
-        Robot estado = robot.Clonar();
+            if (camino.Contiene(actual))
+            {
+                return false;
+            }
 
-        // entrar a la celda.
-        estado.Ingresar(actual);
+            // EXTRACCIÓN
 
-        // Guarda la celda en el camino actual.
-        camino.Apilar(actual);
+            bool esObjetivo = false;
 
-        // Llegamos al objetivo.
-        if (esObjetivo)
-        {
-            return true;
-        }
+            if (tipoMision.Equals(
+                    "extraccion",
+                    System.StringComparison.OrdinalIgnoreCase))
+            {
+                esObjetivo =
+                    EsAdyacente(
+                        actual,
+                        objetivo
+                    );
+            }
 
-        // Intentar ir hacia arriba.
-        if (Explorar(actual.Arriba, objetivo, estado))
-        {
-            return true;
-        }
+            // El robot debe llegar a la celda del civil.
 
-        // Intentar ir hacia la derecha.
-        if (Explorar(actual.Derecha, objetivo, estado))
-        {
-            return true;
-        }
+            if (tipoMision.Equals(
+                    "rescate",
+                    System.StringComparison.OrdinalIgnoreCase))
+            {
+                esObjetivo =
+                    actual.Fila ==
+                    objetivo.Fila
+                    &&
+                    actual.Columna ==
+                    objetivo.Columna;
+            }
 
-        // Intentar ir hacia abajo.
-        if (Explorar(actual.Abajo, objetivo, estado))
-        {
-            return true;
-        }
+            // EN EXTRACCIÓN NO SE PUEDE ENTRAR A LA CELDA DEL RECURSO
 
-        // Intentar ir hacia la izquierda.
-        if (Explorar(actual.Izquierda, objetivo, estado))
-        {
-            return true;
-        }
+            if (tipoMision.Equals(
+                    "extraccion",
+                    System.StringComparison.OrdinalIgnoreCase))
+            {
+                if (actual.EsRecurso)
+                {
+                    return false;
+                }
+            }
 
-        // No se encontró camino desde esta celda.
-        camino.Desapilar();
-        visitado.Eliminar(actual);
+            // COMPROBAR SI EL ROBOT PUEDE TRANSITAR POR LA CELDA
 
-        return false;
-    }
+            if (!robot.PuedeTransitar(actual))
+            {
+                return false;
+            }
 
-    private bool EstaVisitado(NodoCelda celda)
-    {
-        Nodo<NodoCelda> actual = visitado.Primero;
+            // AGREGAR CELDA AL CAMINO
 
-        while (actual != null)
-        {
-            if (actual.Dato == celda)
+            camino.Apilar(actual);
+
+            // SI ES EL OBJETIVO
+
+            if (esObjetivo)
             {
                 return true;
             }
 
-            actual = actual.Siguiente;
+            // CREAR COPIA DEL ROBOT
+
+            Robot robotSiguiente =
+                robot.Clonar();
+
+            // EL ROBOT INGRESA A LA CELDA descuenta la capacidad del militar cuando corresponde.
+
+
+            robotSiguiente.Ingresar(actual);
+
+            // ARRIBA
+
+            if (Explorar(
+                    actual.Arriba,
+                    objetivo,
+                    robotSiguiente,
+                    tipoMision))
+            {
+                return true;
+            }
+
+            // DERECHA
+
+            if (Explorar(
+                    actual.Derecha,
+                    objetivo,
+                    robotSiguiente,
+                    tipoMision))
+            {
+                return true;
+            }
+
+            // ABAJO
+
+            if (Explorar(
+                    actual.Abajo,
+                    objetivo,
+                    robotSiguiente,
+                    tipoMision))
+            {
+                return true;
+            }
+
+            // IZQUIERDA
+            if (Explorar(
+                    actual.Izquierda,
+                    objetivo,
+                    robotSiguiente,
+                    tipoMision))
+            {
+                return true;
+            }
+
+
+            // NO ENCONTRÓ CAMINO Y PRUEBA
+
+            camino.Desapilar();
+
+            return false;
         }
 
-        return false;
-    }
 
-    private ListaSimple<NodoCelda> Reconstruir()
-    {
-        Pila<NodoCelda> invertida = new Pila<NodoCelda>();
-
-        while (!camino.EstaVacia)
+        private bool EsAdyacente(
+            NodoCelda actual,
+            NodoCelda objetivo)
         {
-            invertida.Apilar(camino.Desapilar());
+            int diferenciaFila =
+                System.Math.Abs(
+                    actual.Fila -
+                    objetivo.Fila
+                );
+
+            int diferenciaColumna =
+                System.Math.Abs(
+                    actual.Columna -
+                    objetivo.Columna
+                );
+
+            return
+                (diferenciaFila == 1 &&
+                 diferenciaColumna == 0)
+                ||
+                (diferenciaFila == 0 &&
+                 diferenciaColumna == 1);
         }
 
-        ListaSimple<NodoCelda> ruta = new ListaSimple<NodoCelda>();
+        // CONVERTIR PILA EN LISTA
 
-        while (!invertida.EstaVacia)
+        private ListaSimple<NodoCelda>
+            ConvertirCamino()
         {
-            ruta.Insertar(invertida.Desapilar());
-        }
+            Pila<NodoCelda> temporal =
+                new Pila<NodoCelda>();
 
-        return ruta;
+            //  CAMINO
+
+            while (!camino.EstaVacia)
+            {
+                NodoCelda? celda =
+                    camino.Desapilar();
+
+                if (celda != null)
+                {
+                    temporal.Apilar(celda);
+                }
+            }
+
+            // CREAR LISTA EN ORDEN CORRECTO
+
+            ListaSimple<NodoCelda> ruta =
+                new ListaSimple<NodoCelda>();
+
+            while (!temporal.EstaVacia)
+            {
+                NodoCelda? celda =
+                    temporal.Desapilar();
+
+                if (celda != null)
+                {
+                    ruta.Insertar(celda);
+                }
+            }
+
+            return ruta;
+        }
     }
 }

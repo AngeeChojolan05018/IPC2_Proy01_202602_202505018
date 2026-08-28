@@ -1,82 +1,179 @@
-using System;
 using System.Xml;
 
-public class LectorConfiguracion
+namespace ChapinWarriorsGUI
 {
-    public void Cargar(string rutaArchivo, SistemaControl sistema)
+    public class LectorConfiguracion
     {
-        XmlDocument documento = new XmlDocument();
-        documento.Load(rutaArchivo);
-
-        XmlNode? listaCiudades =
-            documento.SelectSingleNode("/configuracion/listaCiudades");
-
-        if (listaCiudades != null)
+        public void Cargar(
+            string rutaArchivo,
+            SistemaControl sistema)
         {
-            foreach (XmlNode nodoCiudad in listaCiudades.SelectNodes("ciudad"))
+            XmlDocument documento =
+                new XmlDocument();
+
+            documento.Load(rutaArchivo);
+
+            // CIUDADES
+
+            XmlNodeList? nodosCiudades =
+                documento.SelectNodes(
+                    "/configuracion/listaCiudades/ciudad"
+                );
+
+            if (nodosCiudades != null)
             {
-                XmlNode? nodoNombre =
-                    nodoCiudad.SelectSingleNode("nombre");
-
-                if (nodoNombre == null)
-                    continue;
-
-                string nombre = nodoNombre.InnerText.Trim();
-
-                int filas = Convert.ToInt32(
-                    nodoNombre.Attributes?["filas"]?.Value
-                );
-
-                int columnas = Convert.ToInt32(
-                    nodoNombre.Attributes?["columnas"]?.Value
-                );
-
-                MatrizCiudad ciudad =
-                    new MatrizCiudad(nombre, filas, columnas);
-
-                // Cargar las filas de la ciudad
-                foreach (XmlNode nodoFila in nodoCiudad.SelectNodes("fila"))
+                foreach (XmlNode nodoCiudad in nodosCiudades)
                 {
-                    int numeroFila = Convert.ToInt32(
-                        nodoFila.Attributes?["numero"]?.Value
+                    CargarCiudad(
+                        nodoCiudad,
+                        sistema
                     );
+                }
+            }
 
-                    string contenido = nodoFila.InnerText;
+            // ROBOTS
+
+            XmlNodeList? nodosRobots =
+                documento.SelectNodes(
+                    "/configuracion/robots/robot"
+                );
+
+            if (nodosRobots != null)
+            {
+                foreach (XmlNode nodoRobot in nodosRobots)
+                {
+                    CargarRobot(
+                        nodoRobot,
+                        sistema
+                    );
+                }
+            }
+        }
+
+        // CARGAR CIUDAD
+
+        private void CargarCiudad(
+            XmlNode nodoCiudad,
+            SistemaControl sistema)
+        {
+            XmlNode? nodoNombre =
+                nodoCiudad.SelectSingleNode("nombre");
+
+            if (nodoNombre == null)
+            {
+                return;
+            }
+
+            string nombre =
+                nodoNombre.InnerText.Trim();
+
+            int filas =
+                Convert.ToInt32(
+                    nodoNombre.Attributes?["filas"]?.Value
+                    ?? "0"
+                );
+
+            int columnas =
+                Convert.ToInt32(
+                    nodoNombre.Attributes?["columnas"]?.Value
+                    ?? "0"
+                );
+
+            MatrizCiudad ciudad =
+                new MatrizCiudad(
+                    nombre,
+                    filas,
+                    columnas
+                );
+
+            // CARGAR FILAS DE LA CIUDAD
+
+            XmlNodeList? nodosFilas =
+                nodoCiudad.SelectNodes("fila");
+
+            if (nodosFilas != null)
+            {
+                foreach (XmlNode nodoFila in nodosFilas)
+                {
+                    int numeroFila =
+                        Convert.ToInt32(
+                            nodoFila.Attributes?["numero"]?.Value
+                            ?? "0"
+                        );
+
+                    string texto =
+                        nodoFila.InnerText;
+
+                    
+                    texto =
+                        texto.Replace("\"", "");
+
+                   
+                    while (texto.Length < columnas)
+                    {
+                        texto += " ";
+                    }
+
+                    if (texto.Length > columnas)
+                    {
+                        texto =
+                            texto.Substring(
+                                0,
+                                columnas
+                            );
+                    }
+
+                    // CREAR CADA CELDA
 
                     for (int columna = 1;
                          columna <= columnas;
                          columna++)
                     {
-                        char caracter = ' ';
+                        char contenido =
+                            texto[columna - 1];
 
-                        if (columna <= contenido.Length)
+
+                        if (contenido == ' ')
                         {
-                            caracter = contenido[columna - 1];
+                            contenido = '.';
                         }
 
                         ciudad.Insertar(
                             numeroFila,
                             columna,
-                            caracter
+                            contenido
                         );
                     }
                 }
+            }
 
-                // Cargar unidades militares
-                foreach (XmlNode nodoUnidad
-                         in nodoCiudad.SelectNodes("unidadMilitar"))
+            // CARGAR UNIDADES MILITARES
+
+            XmlNodeList? militares =
+                nodoCiudad.SelectNodes(
+                    "unidadMilitar"
+                );
+
+            if (militares != null)
+            {
+                foreach (XmlNode militar in militares)
                 {
-                    int fila = Convert.ToInt32(
-                        nodoUnidad.Attributes?["fila"]?.Value
-                    );
+                    int fila =
+                        Convert.ToInt32(
+                            militar.Attributes?["fila"]?.Value
+                            ?? "0"
+                        );
 
-                    int columna = Convert.ToInt32(
-                        nodoUnidad.Attributes?["columna"]?.Value
-                    );
+                    int columna =
+                        Convert.ToInt32(
+                            militar.Attributes?["columna"]?.Value
+                            ?? "0"
+                        );
 
-                    int capacidad = Convert.ToInt32(
-                        nodoUnidad.InnerText.Trim()
-                    );
+                    int capacidad =
+                        Convert.ToInt32(
+                            militar.InnerText.Trim()
+                        );
 
                     ciudad.ColocarMilitar(
                         fila,
@@ -84,47 +181,68 @@ public class LectorConfiguracion
                         capacidad
                     );
                 }
-
-                sistema.AgregarCiudad(ciudad);
             }
+
+
+            // AGREGAR CIUDAD AL SISTEMA
+
+
+            sistema.AgregarCiudad(ciudad);
         }
 
-        // Cargar robots
-        XmlNode? nodoRobots =
-            documento.SelectSingleNode("/configuracion/robots");
 
-        if (nodoRobots != null)
+        // CARGAR ROBOT
+
+        private void CargarRobot(
+            XmlNode nodoRobot,
+            SistemaControl sistema)
         {
-            foreach (XmlNode nodoRobot
-                     in nodoRobots.SelectNodes("robot"))
+            XmlNode? nodoNombre =
+                nodoRobot.SelectSingleNode("nombre");
+
+            if (nodoNombre == null)
             {
-                XmlNode? nodoNombre =
-                    nodoRobot.SelectSingleNode("nombre");
+                return;
+            }
 
-                if (nodoNombre == null)
-                    continue;
+            string nombre =
+                nodoNombre.InnerText.Trim();
 
-                string nombre = nodoNombre.InnerText.Trim();
+            string tipo =
+                nodoNombre.Attributes?["tipo"]?.Value
+                ?? "";
 
-                string tipo =
-                    nodoNombre.Attributes?["tipo"]?.Value ?? "";
+            // CHAPIN RESCUE
 
-                if (tipo == "ChapinFighter")
-                {
-                    int capacidad = Convert.ToInt32(
+            if (tipo.Equals(
+                    "ChapinRescue",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                sistema.AgregarRobot(
+                    new ChapinRescue(nombre)
+                );
+
+                return;
+            }
+
+            // CHAPIN FIGHTER
+
+            if (tipo.Equals(
+                    "ChapinFighter",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                int capacidad =
+                    Convert.ToInt32(
                         nodoNombre.Attributes?["capacidad"]?.Value
+                        ?? "0"
                     );
 
-                    sistema.AgregarRobot(
-                        new ChapinFighter(nombre, capacidad)
-                    );
-                }
-                else if (tipo == "ChapinRescue")
-                {
-                    sistema.AgregarRobot(
-                        new ChapinRescue(nombre)
-                    );
-                }
+                sistema.AgregarRobot(
+                    new ChapinFighter(
+                        nombre,
+                        capacidad
+                    )
+                );
             }
         }
     }

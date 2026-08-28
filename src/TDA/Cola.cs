@@ -7,7 +7,10 @@ namespace IPC2_Proy01_202602_202505018.TDA
 
         public bool EstaVacia
         {
-            get { return frente == null; }
+            get
+            {
+                return frente == null;
+            }
         }
 
         public void Encolar(T dato)

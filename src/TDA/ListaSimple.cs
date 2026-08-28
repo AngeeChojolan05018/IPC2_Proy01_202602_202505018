@@ -7,12 +7,18 @@ namespace IPC2_Proy01_202602_202505018.TDA
 
         public int Cantidad
         {
-            get { return cantidad; }
+            get
+            {
+                return cantidad;
+            }
         }
 
         public Nodo<T>? Primero
         {
-            get { return primero; }
+            get
+            {
+                return primero;
+            }
         }
 
         public void Insertar(T dato)
@@ -40,6 +46,11 @@ namespace IPC2_Proy01_202602_202505018.TDA
 
         public T? ObtenerEn(int indice)
         {
+            if (indice < 0)
+            {
+                return default;
+            }
+
             Nodo<T>? actual = primero;
 
             for (int i = 0; i < indice && actual != null; i++)
@@ -62,10 +73,11 @@ namespace IPC2_Proy01_202602_202505018.TDA
                 return false;
             }
 
-            if (primero.Dato.Equals(dato))
+            if (object.Equals(primero.Dato, dato))
             {
                 primero = primero.Siguiente;
                 cantidad--;
+
                 return true;
             }
 
@@ -73,14 +85,17 @@ namespace IPC2_Proy01_202602_202505018.TDA
 
             while (actual.Siguiente != null)
             {
-                if (actual.Siguiente.Dato.Equals(dato))
+                Nodo<T> siguiente = actual.Siguiente;
+
+                if (object.Equals(siguiente.Dato, dato))
                 {
-                    actual.Siguiente = actual.Siguiente.Siguiente;
+                    actual.Siguiente = siguiente.Siguiente;
                     cantidad--;
+
                     return true;
                 }
 
-                actual = actual.Siguiente;
+                actual = siguiente;
             }
 
             return false;
